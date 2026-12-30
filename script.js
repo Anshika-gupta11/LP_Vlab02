@@ -93,6 +93,7 @@ let voiceUpdateTimer = null;
 
 let emeryClone = null;
 let emeryDragging = false;
+let emerySelected = false;
 let emeryOffsetX = 0;
 let emeryOffsetY = 0;
 
@@ -152,6 +153,7 @@ function speakInstruction() {
     speech.pitch = 1;
 
     const voices = speechSynthesis.getVoices();
+
     const selectedVoice = voices.find(function(voice) {
         return voice.lang.toLowerCase() === voiceLanguage.value.toLowerCase();
     }) || voices.find(function(voice) {
@@ -199,53 +201,14 @@ instructionObserver.observe(instructionText, {
 });
 
 emeryPaper.draggable = false;
-emeryPaper.style.touchAction = "none";
-
-emeryPaper.addEventListener("pointerdown", function(event) {
-    if (stage !== "polishing") return;
-
-    event.preventDefault();
-
-    const rect = emeryPaper.getBoundingClientRect();
-
-    emeryOffsetX = event.clientX - rect.left;
-    emeryOffsetY = event.clientY - rect.top;
-
-    emeryClone = emeryPaper.cloneNode(true);
-    emeryClone.removeAttribute("id");
-
-    emeryClone.style.position = "fixed";
-    emeryClone.style.left = rect.left + "px";
-    emeryClone.style.top = rect.top + "px";
-    emeryClone.style.width = rect.width + "px";
-    emeryClone.style.height = rect.height + "px";
-    emeryClone.style.margin = "0";
-    emeryClone.style.zIndex = "99999";
-    emeryClone.style.pointerEvents = "none";
-    emeryClone.style.opacity = "0.9";
-    emeryClone.style.touchAction = "none";
-
-    document.body.appendChild(emeryClone);
-
-    emeryDragging = true;
-    emeryPaper.style.opacity = "0.3";
-
-    message("Move the emery paper onto the steel specimen.");
-});
-
-document.addEventListener("pointermove", function(event) {
-    if (!emeryDragging || !emeryClone) return;
-
-    event.preventDefault();
-
-    emeryClone.style.left = (event.clientX - emeryOffsetX) + "px";
-    emeryClone.style.top = (event.clientY - emeryOffsetY) + "px";
-});
 
 function completePolishing() {
     if (stage !== "polishing") return;
 
     stage = "cleaning";
+    emerySelected = false;
+
+    emeryPaper.classList.remove("selected");
     steelSpecimen.classList.add("polished");
 
     polishingStatus.textContent = "✓ Surface Polishing";
@@ -257,10 +220,64 @@ function completePolishing() {
     message("Select distilled water to continue.", "#28734d");
 }
 
+function startEmeryDrag(event) {
+    if (stage !== "polishing") return;
+
+    if (event.pointerType === "touch") {
+        event.preventDefault();
+        emerySelected = true;
+        emeryPaper.classList.add("selected");
+        message("Emery paper selected. Now tap the steel specimen to polish it.");
+        return;
+    }
+
+    if (event.button !== 0) return;
+
+    event.preventDefault();
+
+    const rect = emeryPaper.getBoundingClientRect();
+
+    emeryOffsetX = event.clientX - rect.left;
+    emeryOffsetY = event.clientY - rect.top;
+
+    emeryClone = emeryPaper.cloneNode(true);
+    emeryClone.removeAttribute("id");
+
+    Object.assign(emeryClone.style, {
+        position: "fixed",
+        left: rect.left + "px",
+        top: rect.top + "px",
+        width: rect.width + "px",
+        height: rect.height + "px",
+        margin: "0",
+        zIndex: "999999",
+        pointerEvents: "none",
+        opacity: "0.9",
+        touchAction: "none"
+    });
+
+    document.body.appendChild(emeryClone);
+
+    emeryDragging = true;
+    emeryPaper.style.opacity = "0.3";
+
+    message("Move the emery paper onto the steel specimen.");
+}
+
+function moveEmeryDrag(event) {
+    if (!emeryDragging || !emeryClone) return;
+
+    event.preventDefault();
+
+    emeryClone.style.left = (event.clientX - emeryOffsetX) + "px";
+    emeryClone.style.top = (event.clientY - emeryOffsetY) + "px";
+}
+
 function finishEmeryDrag(event) {
     if (!emeryDragging) return;
 
     const target = document.elementFromPoint(event.clientX, event.clientY);
+
     const droppedOnSteel = target && (
         target === steelSpecimen ||
         target.closest("#steelSpecimen")
@@ -274,12 +291,11 @@ function finishEmeryDrag(event) {
     emeryDragging = false;
     emeryPaper.style.opacity = "";
 
-    if (!droppedOnSteel || stage !== "polishing") {
-        message("Place the emery paper directly on the steel specimen.", "#c0392b");
-        return;
+    if (droppedOnSteel && stage === "polishing") {
+        completePolishing();
+    } else {
+        message("Drop the emery paper directly onto the steel specimen.", "#c0392b");
     }
-
-    completePolishing();
 }
 
 function cancelEmeryDrag() {
@@ -293,16 +309,20 @@ function cancelEmeryDrag() {
     emeryDragging = false;
     emeryPaper.style.opacity = "";
 
-    message("Drag cancelled. Try placing the emery paper on the steel specimen.", "#c0392b");
+    message("Drag cancelled. Try again.", "#c0392b");
 }
+
+emeryPaper.addEventListener("pointerdown", startEmeryDrag);
+
+document.addEventListener("pointermove", moveEmeryDrag, {
+    passive: false
+});
 
 document.addEventListener("pointerup", finishEmeryDrag);
 document.addEventListener("pointercancel", cancelEmeryDrag);
 
 steelSpecimen.addEventListener("dragover", function(event) {
-    if (stage === "polishing") {
-        event.preventDefault();
-    }
+    if (stage === "polishing") event.preventDefault();
 });
 
 steelSpecimen.addEventListener("drop", function(event) {
@@ -326,6 +346,11 @@ distilledWater.addEventListener("click", function() {
 });
 
 steelSpecimen.addEventListener("click", function() {
+    if (stage === "polishing" && emerySelected) {
+        completePolishing();
+        return;
+    }
+
     if (stage === "polishing") {
         message("Polish the specimen with emery paper first.", "#c0392b");
         return;
@@ -980,6 +1005,10 @@ resetBtn.addEventListener("click", function() {
         cancelEmeryDrag();
     }
 
+    emerySelected = false;
+    emeryPaper.classList.remove("selected");
+    emeryPaper.style.opacity = "";
+
     if (rinseTimer) {
         clearTimeout(rinseTimer);
         rinseTimer = null;
@@ -1035,7 +1064,6 @@ resetBtn.addEventListener("click", function() {
     stopOCP.textContent = "Record Final OCP";
 
     steelSpecimen.classList.remove("polished", "prepared");
-    emeryPaper.style.opacity = "";
     distilledWater.classList.remove("selected");
 
     showStage("specimen");

@@ -1246,3 +1246,21 @@ main {
         font-size: 9px;
     }
 }
+
+#emeryPaper {
+    cursor: grab;
+    touch-action: none;
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#emeryPaper.selected {
+    outline: 3px solid #2878c8;
+    outline-offset: 4px;
+    opacity: 1;
+}
+
+#steelSpecimen {
+    touch-action: manipulation;
+}

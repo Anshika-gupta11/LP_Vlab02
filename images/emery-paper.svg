@@ -1,0 +1,14 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180" width="300" height="180">
+<rect x="20" y="25" width="260" height="125" fill="#D9B978" stroke="#8D7040" stroke-width="3"/>
+<g stroke="#A48650" stroke-width="1">
+<line x1="35" y1="40" x2="265" y2="40"/>
+<line x1="35" y1="55" x2="265" y2="55"/>
+<line x1="35" y1="70" x2="265" y2="70"/>
+<line x1="35" y1="85" x2="265" y2="85"/>
+<line x1="35" y1="100" x2="265" y2="100"/>
+<line x1="35" y1="115" x2="265" y2="115"/>
+<line x1="35" y1="130" x2="265" y2="130"/>
+</g>
+<text x="150" y="170" text-anchor="middle" font-size="13" fill="#604B2D" font-weight="bold">EMERY PAPER</text>
+</svg>

@@ -1,0 +1,12 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 380" width="300" height="380">
+<rect x="55" y="35" width="190" height="290" fill="#87949D" stroke="#394B57" stroke-width="3"/>
+<rect x="65" y="45" width="170" height="270" fill="#AEB8BE" stroke="#657580" stroke-width="1"/>
+<rect x="80" y="65" width="140" height="230" fill="#BBC4C9" stroke="#89969E" stroke-width="1"/>
+<!-- <line x1="55" y1="340" x2="245" y2="340" stroke="#354B5B" stroke-width="2"/> -->
+<!-- <line x1="55" y1="333" x2="55" y2="347" stroke="#354B5B" stroke-width="2"/> -->
+<!-- <line x1="245" y1="333" x2="245" y2="347" stroke="#354B5B" stroke-width="2"/> -->
+<text x="150" y="365" text-anchor="middle" font-size="13" fill="#354B5B" font-weight="bold">MILD STEEL SPECIMEN</text>
+<text x="150" y="185" text-anchor="middle" font-size="15" fill="#354B5B" font-weight="bold">STEEL</text>
+</svg>
+

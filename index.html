@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linear Polarization Test | Virtual Lab</title>
+    <link rel="stylesheet" href="./style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="main-header">
+        <div>
+            <h1>LINEAR POLARIZATION TEST</h1>
+            <p>Electrochemical Corrosion Testing | Virtual Laboratory</p>
+        </div>
+        <button id="resetBtn" type="button">Reset Experiment</button>
+    </header>
+
+    <section class="instruction-bar">
+        <div class="instruction-icon">i</div>
+        <div class="instruction-content">
+            <h3>EXPERIMENT INSTRUCTIONS</h3>
+            <p id="instructionText">Polish the exposed surface of the mild steel specimen using emery paper.</p>
+        </div>
+        <div class="voice-controls">
+            <select id="voiceLanguage">
+                <option value="en-IN">English</option>
+                <option value="hi-IN">Hindi</option>
+            </select>
+            <button id="playVoiceBtn" type="button">▶ Play</button>
+            <button id="stopVoiceBtn" type="button">■ Stop</button>
+        </div>
+    </section>
+
+    <main>
+        <section class="lab-layout">
+            <div class="workspace-panel">
+                <div class="panel-heading">
+                    <h2>Experimental Workspace</h2>
+                    <span id="experimentStatus">Ready to Begin</span>
+                </div>
+
+                <div id="labWorkspace">
+                    <div class="preparation-area" id="specimenStage">
+                        <div class="equipment-item">
+                            <h3>Mild Steel Specimen</h3>
+                            <img src="./images/steel-specimen.svg" alt="Mild Steel Specimen" id="steelSpecimen">
+                        </div>
+                        <div class="equipment-item">
+                            <h3>Emery Paper</h3>
+                            <img src="./images/emery-paper.svg" alt="Emery Paper" id="emeryPaper" draggable="true">
+                        </div>
+                        <div class="equipment-item">
+                            <h3>Distilled Water</h3>
+                            <img src="./images/distilled-water.svg" alt="Distilled Water" id="distilledWater">
+                        </div>
+                    </div>
+
+                    <section id="electrolyteStage" hidden>
+                        <h2>NaCl Electrolyte Preparation</h2>
+                        <p class="electrolyte-description">Prepare one 3.5% sodium chloride solution for the corrosion test.</p>
+                        <div class="active-solution">
+                            <h3>Required Measurements</h3>
+                            <p>NaCl Concentration</p>
+                            <h2>3.5%</h2>
+                            <p>Required Sodium Chloride</p>
+                            <h1>3.50 g</h1>
+                            <p>Final Solution Volume: 100 mL</p>
+                        </div>
+                        <div id="electrolyteMessage"></div>
+                    </section>
+
+                    <section id="electrodeSetupStage" hidden>
+                        <h2>Three-Electrode Experimental Setup</h2>
+                        <p class="electrolyte-description">Connect each potentiostat terminal to its matching electrode terminal.</p>
+                        <div class="wiring-area">
+                            <div class="electrode-setup-workspace">
+                                <div class="setup-equipment">
+                                    <h3>Potentiostat</h3>
+                                    <div id="potentiostatContainer" class="svg-container"></div>
+                                </div>
+                                <div class="setup-equipment">
+                                    <h3>Electrochemical Cell</h3>
+                                    <div id="cellContainer" class="svg-container"></div>
+                                </div>
+                            </div>
+                            <svg id="wiringOverlay"></svg>
+                        </div>
+                        <div id="setupMessage">Equipment will load here.</div>
+                    </section>
+
+                    <section id="ocpStage" hidden>
+                        <h2>Open Circuit Potential Measurement</h2>
+
+                        <div class="ocp-explanation">
+                            <strong>What are you measuring?</strong>
+                            <p>The potentiostat monitors the natural potential of the mild steel specimen in 3.5% NaCl without intentionally applying an external polarization voltage.</p>
+                        </div>
+
+                        <div class="ocp-workspace">
+                            <div class="ocp-instrument">
+                                <h3>Potentiostat Display</h3>
+                                <div class="ocp-reading">
+                                    <span>Live Potential</span>
+                                    <strong id="ocpValue">0.00 mV</strong>
+                                </div>
+                                <p id="ocpStatus">Ready to start measurement</p>
+                                <div class="ocp-buttons">
+                                    <button id="startOCP" type="button">Start OCP</button>
+                                    <button id="stopOCP" type="button" disabled>Record Final OCP</button>
+                                </div>
+                            </div>
+
+                            <div class="ocp-graph-panel">
+                                <h3>Open Circuit Potential vs Time</h3>
+                                <div class="chart-container">
+                                    <canvas id="ocpChart"></canvas>
+                                </div>
+                                <p class="graph-note">Observe how the potential changes and gradually approaches a stable value.</p>
+                            </div>
+                        </div>
+
+                        <div class="ocp-observations">
+                            <div id="studentOCPContainer"></div>
+
+                            <h3 class="readings-heading">Measured OCP Readings</h3>
+                            <p class="readings-description">Potential values recorded by the potentiostat at each measurement interval.</p>
+                            <div class="ocp-log-wrapper">
+                                <table class="ocp-log-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Time (s)</th>
+                                            <th>Potential (mV)</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="ocpReadingsBody">
+                                        <tr>
+                                            <td colspan="3">Start OCP measurement to collect readings.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p class="stability-note">Educational stability criterion: the range of the latest five readings should be within 2 mV.</p>
+                        </div>
+
+                        <div id="ocpReadingPopup" class="ocp-popup" hidden>
+                            <div class="ocp-popup-content">
+                                <h3>Record Your Observation</h3>
+                                <p id="ocpPopupInterval">Reading interval completed!</p>
+                                <p>Note the displayed OCP reading manually in your observation table before proceeding to the next interval.</p>
+                                <button id="continueOCP" type="button">CONTINUE</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div id="connectionMessage"></div>
+                </div>
+
+                <div class="workspace-footer">
+                    <span>Electrochemical Testing Station</span>
+                    <span>Three-Electrode System</span>
+                </div>
+            </div>
+
+            <aside class="control-panel">
+                <div class="panel-heading">
+                    <h2>Experiment Controls</h2>
+                </div>
+                <div class="control-content">
+                    <section class="control-section" id="specimenControls">
+                        <h3>Specimen Preparation</h3>
+                        <div class="info-box">
+                            <span>Material</span>
+                            <strong>Mild Steel</strong>
+                        </div>
+                        <div class="preparation-progress">
+                            <p id="polishingStatus">○ Surface Polishing</p>
+                            <p id="cleaningStatus">○ Distilled Water Cleaning</p>
+                            <p id="dryingStatus">○ Air Drying</p>
+                        </div>
+                        <div class="info-box">
+                            <span>Preparation Status</span>
+                            <strong id="preparationStatus">Pending</strong>
+                        </div>
+                        <button id="confirmDrying" type="button" disabled>CONFIRM AIR DRYING</button>
+                    </section>
+
+                    <section id="electrolyteControls" class="control-section" hidden>
+                        <h3>Electrolyte Preparation</h3>
+                        <div class="info-box">
+                            <span>Concentration</span>
+                            <strong>3.5% NaCl</strong>
+                        </div>
+                        <div class="info-box">
+                            <span>Required NaCl</span>
+                            <strong>3.50 g</strong>
+                        </div>
+                        <div class="info-box">
+                            <span>Final Volume</span>
+                            <strong>100 mL</strong>
+                        </div>
+                        <p class="electrolyte-note">Dissolve 3.50 g NaCl in distilled water and make the final solution volume up to 100 mL.</p>
+                        <button id="prepareSolution" type="button">CONFIRM SOLUTION PREPARATION</button>
+                    </section>
+
+                    <section id="electrodeSetupControls" class="control-section" hidden>
+                        <h3>Three-Electrode Setup</h3>
+                        <div class="info-box">
+                            <span>Working Electrode</span>
+                            <strong>Mild Steel (WE)</strong>
+                        </div>
+                        <div class="info-box">
+                            <span>Reference Electrode</span>
+                            <strong>Ag/AgCl (RE)</strong>
+                        </div>
+                        <div class="info-box">
+                            <span>Counter Electrode</span>
+                            <strong>Platinum (CE)</strong>
+                        </div>
+                        <div class="preparation-progress">
+                            <p id="weWireStatus">○ WE Connection</p>
+                            <p id="reWireStatus">○ RE Connection</p>
+                            <p id="ceWireStatus">○ CE Connection</p>
+                        </div>
+                        <p class="electrolyte-note">Select a potentiostat terminal and drag its wire to the matching cell terminal.</p>
+                    </section>
+
+                    <section id="ocpControls" class="control-section" hidden>
+                        <h3>OCP Test Parameters</h3>
+                        <div class="info-box">
+                            <span>Working Electrode</span>
+                            <strong>Mild Steel</strong>
+                        </div>
+                        <div class="info-box">
+                            <span>Reference Electrode</span>
+                            <strong>Ag/AgCl</strong>
+                        </div>
+                        <div class="info-box">
+                            <span>Electrolyte</span>
+                            <strong>3.5% NaCl</strong>
+                        </div>
+                        <p class="electrolyte-note">Monitor the potential until it becomes sufficiently stable, then record the final OCP.</p>
+                    </section>
+                </div>
+            </aside>
+        </section>
+
+        <section class="observation-panel">
+            <div class="panel-heading">
+                <h2>Experimental Observations</h2>
+            </div>
+            <div id="observationContent">Readings will be recorded here.</div>
+        </section>
+
+        <section class="results-panel">
+            <div class="panel-heading">
+                <h2>Results and Analysis</h2>
+            </div>
+            <div id="resultsContent">Experimental results will appear here.</div>
+        </section>
+    </main>
+
+    <script src="./script.js"></script>
+</body>
+</html>

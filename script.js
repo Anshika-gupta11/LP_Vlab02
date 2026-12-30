@@ -230,17 +230,6 @@ steelSpecimen.addEventListener("drop", function(event) {
     message("Select distilled water to continue.", "#28734d");
 });
 
-// distilledWater.addEventListener("click", function() {
-//     if (stage === "cleaning") {
-//         stage = "rinsing";
-//         message("Now click the steel specimen to rinse it.");
-//     } else if (stage === "polishing") {
-//         message("Polish the specimen before using distilled water.", "#c0392b");
-//     } else if (stage === "rinsing") {
-//         message("Now click the steel specimen to complete rinsing.");
-//     }
-// });
-
 distilledWater.addEventListener("click", function() {
     if (stage === "cleaning") {
         stage = "rinsing";

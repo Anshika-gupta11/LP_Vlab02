@@ -1,7 +1,15 @@
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
 }
 
 body {
@@ -12,6 +20,12 @@ body {
 
 button, select, input {
     font: inherit;
+}
+
+img,
+svg,
+canvas {
+    max-width: 100%;
 }
 
 .main-header {
@@ -92,6 +106,7 @@ button:disabled {
 .instruction-content p {
     font-size: 13px;
     line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
 .voice-controls {
@@ -117,6 +132,7 @@ button:disabled {
 }
 
 main {
+    width: 100%;
     padding: 22px 26px;
 }
 
@@ -164,6 +180,7 @@ main {
     background: #f0eadf;
     position: relative;
     overflow: auto;
+    min-width: 0;
 }
 
 .preparation-area {
@@ -177,6 +194,7 @@ main {
 
 .equipment-item {
     width: 31%;
+    min-width: 0;
     min-height: 350px;
     padding: 14px;
     background: #e5ded0;
@@ -238,6 +256,7 @@ main {
     font-size: 12px;
     font-weight: 600;
     text-align: center;
+    overflow-wrap: anywhere;
 }
 
 .workspace-footer {
@@ -254,6 +273,11 @@ main {
 
 .control-content {
     padding: 15px;
+    min-width: 0;
+}
+
+.control-section {
+    min-width: 0;
 }
 
 .control-section h3 {
@@ -272,6 +296,12 @@ main {
     align-items: center;
     gap: 8px;
     font-size: 12px;
+    min-width: 0;
+}
+
+.info-box span,
+.info-box strong {
+    overflow-wrap: anywhere;
 }
 
 .info-box span {
@@ -322,6 +352,7 @@ main {
     padding: 22px;
     background: #f0eadf;
     text-align: center;
+    min-width: 0;
 }
 
 #electrolyteStage {
@@ -394,6 +425,7 @@ main {
     position: relative;
     width: 100%;
     margin-top: 16px;
+    min-width: 0;
 }
 
 .electrode-setup-workspace {
@@ -401,6 +433,7 @@ main {
     grid-template-columns: 1fr 1fr;
     gap: 15px;
     align-items: center;
+    min-width: 0;
 }
 
 .setup-equipment {
@@ -420,6 +453,7 @@ main {
     display: flex;
     align-items: center;
     justify-content: center;
+    min-width: 0;
 }
 
 .svg-container svg {
@@ -482,6 +516,7 @@ main {
     gap: 14px;
     margin-top: 12px;
     align-items: stretch;
+    min-width: 0;
 }
 
 .ocp-instrument,
@@ -522,6 +557,7 @@ main {
     margin-top: 9px;
     color: #176b9b;
     font-size: 25px;
+    overflow-wrap: anywhere;
 }
 
 #ocpStatus {
@@ -572,6 +608,7 @@ main {
     width: 100%;
     height: 265px;
     min-height: 180px;
+    min-width: 0;
 }
 
 .chart-container canvas {
@@ -670,6 +707,10 @@ main {
     border: 1px solid #b8c5d0;
 }
 
+.ocp-log-table {
+    min-width: 300px;
+}
+
 .ocp-log-table thead {
     position: sticky;
     top: 0;
@@ -757,130 +798,6 @@ main {
     display: none !important;
 }
 
-@media (max-width: 1050px) {
-    .lab-layout {
-        grid-template-columns: 1fr;
-    }
-
-    .control-content {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-    }
-}
-
-@media (max-width: 800px) {
-    .ocp-workspace {
-        grid-template-columns: 1fr;
-    }
-
-    .electrode-setup-workspace {
-        grid-template-columns: 1fr 1fr;
-    }
-}
-
-@media (max-width: 600px) {
-    .main-header {
-        padding: 16px;
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .main-header h1 {
-        font-size: 19px;
-    }
-
-    main {
-        padding: 12px;
-    }
-
-    .instruction-bar {
-        padding: 12px;
-        flex-wrap: wrap;
-    }
-
-    .instruction-content {
-        flex-basis: calc(100% - 48px);
-    }
-
-    .voice-controls {
-        width: 100%;
-        margin-left: 44px;
-        flex-wrap: wrap;
-    }
-
-    .voice-controls select {
-        flex: 1;
-    }
-
-    #labWorkspace {
-        min-height: 480px;
-        padding: 12px 8px 40px;
-    }
-
-    .preparation-area {
-        flex-direction: column;
-        padding: 12px 0;
-    }
-
-    .equipment-item {
-        width: 94%;
-        min-height: 270px;
-    }
-
-    .equipment-item img {
-        height: 190px;
-    }
-
-    .control-content {
-        display: block;
-    }
-
-    #electrolyteStage,
-    #electrodeSetupStage {
-        padding: 14px 8px;
-    }
-
-    .electrode-setup-workspace {
-        grid-template-columns: 1fr;
-    }
-
-    .svg-container {
-        height: 270px;
-    }
-
-    .ocp-workspace {
-        grid-template-columns: 1fr;
-    }
-
-    .chart-container {
-        height: 230px;
-    }
-
-    .ocp-instrument,
-    .ocp-graph-panel,
-    .ocp-observations,
-    .ocp-manual-entry {
-        padding: 10px;
-    }
-
-    .ocp-manual-entry table,
-    .ocp-log-table {
-        font-size: 11px;
-    }
-
-    .ocp-manual-entry th,
-    .ocp-manual-entry td,
-    .ocp-log-table th,
-    .ocp-log-table td {
-        padding: 7px 5px;
-    }
-
-    .workspace-footer {
-        font-size: 10px;
-    }
-}
-
 .specimen-visual {
     position: relative;
     width: 100%;
@@ -955,11 +872,6 @@ main {
     100% { transform: translateY(175px) scale(1); opacity: 0; }
 }
 
-@media (max-width: 600px) {
-    .specimen-visual {
-        height: 190px;
-    }
-}
 #distilledWater.selected {
     filter: brightness(1.12);
 }
@@ -968,4 +880,369 @@ main {
     background: #dceef5;
     border: 2px solid #3998c4;
     box-shadow: 0 0 0 3px rgba(57, 152, 196, 0.15);
+}
+
+@media (max-width: 1050px) {
+    .lab-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .control-content {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .control-section {
+        min-width: 0;
+    }
+}
+
+@media (max-width: 800px) {
+    main {
+        padding: 16px;
+    }
+
+    .ocp-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .electrode-setup-workspace {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .svg-container {
+        height: 280px;
+    }
+
+    .preparation-area {
+        gap: 10px;
+    }
+
+    .equipment-item {
+        padding: 10px;
+    }
+}
+
+@media (max-width: 600px) {
+    .main-header {
+        min-height: auto;
+        padding: 15px;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .main-header h1 {
+        font-size: 19px;
+        line-height: 1.35;
+    }
+
+    .main-header p {
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    #resetBtn {
+        min-height: 40px;
+        padding: 9px 14px;
+    }
+
+    .instruction-bar {
+        padding: 12px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .instruction-icon {
+        width: 30px;
+        height: 30px;
+    }
+
+    .instruction-content {
+        flex: 1;
+        flex-basis: calc(100% - 42px);
+    }
+
+    .instruction-content h3 {
+        font-size: 10px;
+    }
+
+    .instruction-content p {
+        font-size: 12px;
+    }
+
+    .voice-controls {
+        width: 100%;
+        margin-left: 40px;
+        flex-wrap: wrap;
+    }
+
+    .voice-controls select {
+        flex: 1;
+        min-width: 100px;
+    }
+
+    .voice-controls button {
+        min-height: 38px;
+    }
+
+    main {
+        padding: 12px;
+    }
+
+    .lab-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .panel-heading {
+        min-height: 46px;
+        padding: 11px 12px;
+    }
+
+    .panel-heading h2 {
+        font-size: 14px;
+    }
+
+    .panel-heading span {
+        font-size: 10px;
+    }
+
+    #labWorkspace {
+        min-height: 400px;
+        padding: 12px 8px 42px;
+    }
+
+    .preparation-area {
+        min-height: auto;
+        flex-direction: column;
+        justify-content: center;
+        padding: 10px 0;
+        gap: 12px;
+    }
+
+    .equipment-item {
+        width: 100%;
+        max-width: 340px;
+        min-height: 245px;
+        padding: 12px;
+    }
+
+    .equipment-item h3 {
+        margin-bottom: 10px;
+        font-size: 13px;
+    }
+
+    .equipment-item img {
+        width: 100%;
+        max-width: 200px;
+        height: 185px;
+    }
+
+    .specimen-visual {
+        height: 185px;
+    }
+
+    #connectionMessage {
+        width: 94%;
+        font-size: 11px;
+        bottom: 8px;
+    }
+
+    .workspace-footer {
+        min-height: 34px;
+        padding: 9px;
+        font-size: 10px;
+        flex-wrap: wrap;
+    }
+
+    .control-content {
+        display: block;
+        padding: 12px;
+    }
+
+    .control-section h3 {
+        font-size: 13px;
+    }
+
+    .info-box {
+        font-size: 12px;
+    }
+
+    #electrolyteStage,
+    #electrodeSetupStage {
+        min-height: auto;
+        padding: 16px 10px;
+    }
+
+    #electrolyteStage > h2,
+    #electrodeSetupStage > h2,
+    #ocpStage > h2 {
+        font-size: 17px;
+        line-height: 1.4;
+    }
+
+    .electrolyte-description {
+        font-size: 12px;
+    }
+
+    .active-solution {
+        padding: 15px 10px;
+    }
+
+    .active-solution h1 {
+        font-size: 29px;
+    }
+
+    .active-solution h2 {
+        font-size: 24px;
+    }
+
+    .electrode-setup-workspace {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .setup-equipment {
+        padding: 5px;
+    }
+
+    .svg-container {
+        height: 240px;
+        width: 100%;
+    }
+
+    .svg-container svg {
+        max-width: 100%;
+    }
+
+    .ocp-workspace {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .ocp-instrument,
+    .ocp-graph-panel,
+    .ocp-observations,
+    .ocp-manual-entry {
+        padding: 10px;
+    }
+
+    .ocp-reading {
+        padding: 14px 8px;
+    }
+
+    .ocp-reading strong {
+        font-size: 23px;
+    }
+
+    .chart-container {
+        height: 230px;
+        min-height: 190px;
+    }
+
+    .ocp-manual-entry table,
+    .ocp-log-table {
+        font-size: 11px;
+    }
+
+    .ocp-manual-entry th,
+    .ocp-manual-entry td,
+    .ocp-log-table th,
+    .ocp-log-table td {
+        padding: 7px 5px;
+    }
+
+    .ocp-manual-entry input {
+        min-width: 80px;
+        font-size: 13px;
+    }
+
+    .ocp-log-wrapper {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .observation-panel,
+    .results-panel {
+        margin-top: 12px;
+    }
+
+    #observationContent,
+    #resultsContent {
+        padding: 13px;
+        font-size: 12px;
+    }
+
+    .ocp-popup {
+        padding: 12px;
+    }
+
+    .ocp-popup-content {
+        padding: 18px 14px;
+    }
+}
+
+@media (max-width: 380px) {
+    main {
+        padding: 8px;
+    }
+
+    .main-header h1 {
+        font-size: 17px;
+    }
+
+    .panel-heading {
+        padding: 10px;
+    }
+
+    .panel-heading h2 {
+        font-size: 13px;
+    }
+
+    .voice-controls {
+        margin-left: 0;
+    }
+
+    .voice-controls select,
+    .voice-controls button {
+        padding: 7px;
+        font-size: 11px;
+    }
+
+    .equipment-item {
+        min-height: 225px;
+    }
+
+    .equipment-item img {
+        height: 170px;
+    }
+
+    .specimen-visual {
+        height: 170px;
+    }
+
+    .svg-container {
+        height: 210px;
+    }
+
+    .chart-container {
+        height: 205px;
+    }
+
+    .ocp-manual-entry th,
+    .ocp-manual-entry td,
+    .ocp-log-table th,
+    .ocp-log-table td {
+        padding: 6px 4px;
+        font-size: 10px;
+    }
+
+    .workspace-footer {
+        font-size: 9px;
+    }
 }

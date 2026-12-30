@@ -93,6 +93,10 @@ let voiceUpdateTimer = null;
 
 let emeryClone = null;
 let emeryDragging = false;
+let emeryMoved = false;
+let emeryPointerType = "";
+let emeryStartX = 0;
+let emeryStartY = 0;
 let emerySelected = false;
 let emeryOffsetX = 0;
 let emeryOffsetY = 0;
@@ -223,20 +227,16 @@ function completePolishing() {
 function startEmeryDrag(event) {
     if (stage !== "polishing") return;
 
-    if (event.pointerType === "touch") {
-        event.preventDefault();
-        emerySelected = true;
-        emeryPaper.classList.add("selected");
-        message("Emery paper selected. Now tap the steel specimen to polish it.");
-        return;
-    }
-
-    if (event.button !== 0) return;
+    if (event.pointerType !== "touch" && event.button !== 0) return;
 
     event.preventDefault();
 
     const rect = emeryPaper.getBoundingClientRect();
 
+    emeryStartX = event.clientX;
+    emeryStartY = event.clientY;
+    emeryPointerType = event.pointerType;
+    emeryMoved = false;
     emeryOffsetX = event.clientX - rect.left;
     emeryOffsetY = event.clientY - rect.top;
 
@@ -269,6 +269,10 @@ function moveEmeryDrag(event) {
 
     event.preventDefault();
 
+    if (Math.hypot(event.clientX - emeryStartX, event.clientY - emeryStartY) > 8) {
+        emeryMoved = true;
+    }
+
     emeryClone.style.left = (event.clientX - emeryOffsetX) + "px";
     emeryClone.style.top = (event.clientY - emeryOffsetY) + "px";
 }
@@ -293,9 +297,15 @@ function finishEmeryDrag(event) {
 
     if (droppedOnSteel && stage === "polishing") {
         completePolishing();
+    } else if (emeryPointerType === "touch" && !emeryMoved && stage === "polishing") {
+        emerySelected = true;
+        emeryPaper.classList.add("selected");
+        message("Emery paper selected. Now tap the steel specimen to polish it.");
     } else {
         message("Drop the emery paper directly onto the steel specimen.", "#c0392b");
     }
+
+    emeryPointerType = "";
 }
 
 function cancelEmeryDrag() {
@@ -308,6 +318,8 @@ function cancelEmeryDrag() {
 
     emeryDragging = false;
     emeryPaper.style.opacity = "";
+    emeryPointerType = "";
+    emeryMoved = false;
 
     message("Drag cancelled. Try again.", "#c0392b");
 }
@@ -533,11 +545,15 @@ function drawWire(start, end, color, temporary = false) {
 function initializeWiring() {
     for (const portId in wireConnections) {
         const port = potentiostatContainer.querySelector("#" + portId);
+        const portHitArea = potentiostatContainer.querySelector(
+            '[data-port-hit-area="' + portId + '"]'
+        );
 
         port.style.cursor = "grab";
-        port.style.touchAction = "none";
+        portHitArea.style.cursor = "grab";
+        portHitArea.style.touchAction = "none";
 
-        port.addEventListener("pointerdown", function(event) {
+        portHitArea.addEventListener("pointerdown", function(event) {
             if (stage !== "electrodes" || completedWires.has(portId)) return;
 
             event.preventDefault();
@@ -566,6 +582,8 @@ function initializeWiring() {
 document.addEventListener("pointermove", function(event) {
     if (!activeWire) return;
 
+    if (event.cancelable) event.preventDefault();
+
     const area = wiringArea.getBoundingClientRect();
 
     activeWire.setAttribute("x2", event.clientX - area.left);
@@ -579,12 +597,18 @@ document.addEventListener("pointerup", function(event) {
     const config = wireConnections[portId];
 
     const targetElement = document.elementFromPoint(event.clientX, event.clientY);
-    const correctTarget = targetElement
-        ? targetElement.closest("#" + config.target)
+    const targetHitArea = targetElement
+        ? targetElement.closest('[data-electrode-target="' + config.target + '"]')
+        : null;
+    const correctTarget = targetHitArea
+        ? cellContainer.querySelector("#" + config.target)
         : null;
 
     if (correctTarget) {
         const port = potentiostatContainer.querySelector("#" + portId);
+        const portHitArea = potentiostatContainer.querySelector(
+            '[data-port-hit-area="' + portId + '"]'
+        );
 
         activeWire.remove();
         activeWire = null;
@@ -592,6 +616,7 @@ document.addEventListener("pointerup", function(event) {
 
         port.classList.remove("wire-active");
         port.style.cursor = "default";
+        portHitArea.style.cursor = "default";
 
         correctTarget.classList.add("wire-connected");
         correctTarget.setAttribute("fill", config.color);
@@ -612,6 +637,18 @@ document.addEventListener("pointerup", function(event) {
         port.classList.remove("wire-active");
 
         setupMessage.textContent = "Incorrect connection. Connect " + config.label + " to its matching terminal.";
+    }
+
+    activePort = null;
+});
+
+document.addEventListener("pointercancel", function() {
+    if (activeWire) activeWire.remove();
+    activeWire = null;
+
+    if (activePort) {
+        const port = potentiostatContainer.querySelector("#" + activePort);
+        if (port) port.classList.remove("wire-active");
     }
 
     activePort = null;
@@ -1099,10 +1136,14 @@ resetBtn.addEventListener("click", function() {
             const config = wireConnections[portId];
 
             const port = potentiostatContainer.querySelector("#" + portId);
+            const portHitArea = potentiostatContainer.querySelector(
+                '[data-port-hit-area="' + portId + '"]'
+            );
             const target = cellContainer.querySelector("#" + config.target);
 
             port.classList.remove("wire-active");
             port.style.cursor = "grab";
+            portHitArea.style.cursor = "grab";
 
             target.classList.remove("wire-connected");
 

@@ -27,4 +27,10 @@
 <rect x="65" y="375" width="370" height="8" fill="#526D80"/>
 <text x="250" y="410" text-anchor="middle" font-size="14" font-weight="bold" fill="#354B5B">THREE-ELECTRODE ELECTROCHEMICAL CELL</text>
 
+<g id="electrodeTerminalHitAreas" fill="transparent" pointer-events="all">
+  <circle data-electrode-target="weElectrodeTerminal" cx="134" cy="44" r="48"/>
+  <circle data-electrode-target="reElectrodeTerminal" cx="249" cy="44" r="48"/>
+  <circle data-electrode-target="ceElectrodeTerminal" cx="363" cy="44" r="48"/>
+</g>
+
 </svg>

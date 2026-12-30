@@ -1,3 +1,4 @@
+
 const steelSpecimen = document.getElementById("steelSpecimen");
 const emeryPaper = document.getElementById("emeryPaper");
 const distilledWater = document.getElementById("distilledWater");
@@ -89,6 +90,11 @@ let equipmentLoaded = false;
 let originalTerminalFills = {};
 let voiceActive = false;
 let voiceUpdateTimer = null;
+
+let emeryClone = null;
+let emeryDragging = false;
+let emeryOffsetX = 0;
+let emeryOffsetY = 0;
 
 const hindiInstructions = {
     "Polish the exposed surface of the mild steel specimen using emery paper.": "एमरी पेपर की सहायता से माइल्ड स्टील नमूने की सतह को पॉलिश करें।",
@@ -192,30 +198,51 @@ instructionObserver.observe(instructionText, {
     subtree: true
 });
 
-emeryPaper.draggable = true;
+emeryPaper.draggable = false;
+emeryPaper.style.touchAction = "none";
 
-emeryPaper.addEventListener("dragstart", function(event) {
-    if (stage !== "polishing") {
-        event.preventDefault();
-        return;
-    }
+emeryPaper.addEventListener("pointerdown", function(event) {
+    if (stage !== "polishing") return;
 
-    event.dataTransfer.setData("text/plain", "emeryPaper");
-    event.dataTransfer.effectAllowed = "move";
-
-    message("Drop emery paper onto the steel specimen.");
-});
-
-steelSpecimen.addEventListener("dragover", function(event) {
-    if (stage === "polishing") {
-        event.preventDefault();
-        event.dataTransfer.dropEffect = "move";
-    }
-});
-
-steelSpecimen.addEventListener("drop", function(event) {
     event.preventDefault();
 
+    const rect = emeryPaper.getBoundingClientRect();
+
+    emeryOffsetX = event.clientX - rect.left;
+    emeryOffsetY = event.clientY - rect.top;
+
+    emeryClone = emeryPaper.cloneNode(true);
+    emeryClone.removeAttribute("id");
+
+    emeryClone.style.position = "fixed";
+    emeryClone.style.left = rect.left + "px";
+    emeryClone.style.top = rect.top + "px";
+    emeryClone.style.width = rect.width + "px";
+    emeryClone.style.height = rect.height + "px";
+    emeryClone.style.margin = "0";
+    emeryClone.style.zIndex = "99999";
+    emeryClone.style.pointerEvents = "none";
+    emeryClone.style.opacity = "0.9";
+    emeryClone.style.touchAction = "none";
+
+    document.body.appendChild(emeryClone);
+
+    emeryDragging = true;
+    emeryPaper.style.opacity = "0.3";
+
+    message("Move the emery paper onto the steel specimen.");
+});
+
+document.addEventListener("pointermove", function(event) {
+    if (!emeryDragging || !emeryClone) return;
+
+    event.preventDefault();
+
+    emeryClone.style.left = (event.clientX - emeryOffsetX) + "px";
+    emeryClone.style.top = (event.clientY - emeryOffsetY) + "px";
+});
+
+function completePolishing() {
     if (stage !== "polishing") return;
 
     stage = "cleaning";
@@ -228,6 +255,62 @@ steelSpecimen.addEventListener("drop", function(event) {
 
     experimentStatus.textContent = "Cleaning in Progress";
     message("Select distilled water to continue.", "#28734d");
+}
+
+function finishEmeryDrag(event) {
+    if (!emeryDragging) return;
+
+    const target = document.elementFromPoint(event.clientX, event.clientY);
+    const droppedOnSteel = target && (
+        target === steelSpecimen ||
+        target.closest("#steelSpecimen")
+    );
+
+    if (emeryClone) {
+        emeryClone.remove();
+        emeryClone = null;
+    }
+
+    emeryDragging = false;
+    emeryPaper.style.opacity = "";
+
+    if (!droppedOnSteel || stage !== "polishing") {
+        message("Place the emery paper directly on the steel specimen.", "#c0392b");
+        return;
+    }
+
+    completePolishing();
+}
+
+function cancelEmeryDrag() {
+    if (!emeryDragging) return;
+
+    if (emeryClone) {
+        emeryClone.remove();
+        emeryClone = null;
+    }
+
+    emeryDragging = false;
+    emeryPaper.style.opacity = "";
+
+    message("Drag cancelled. Try placing the emery paper on the steel specimen.", "#c0392b");
+}
+
+document.addEventListener("pointerup", finishEmeryDrag);
+document.addEventListener("pointercancel", cancelEmeryDrag);
+
+steelSpecimen.addEventListener("dragover", function(event) {
+    if (stage === "polishing") {
+        event.preventDefault();
+    }
+});
+
+steelSpecimen.addEventListener("drop", function(event) {
+    event.preventDefault();
+
+    if (stage === "polishing") {
+        completePolishing();
+    }
 });
 
 distilledWater.addEventListener("click", function() {
@@ -241,7 +324,6 @@ distilledWater.addEventListener("click", function() {
         message("Distilled water is selected. Now click the steel specimen.");
     }
 });
-
 
 steelSpecimen.addEventListener("click", function() {
     if (stage === "polishing") {
@@ -283,7 +365,6 @@ steelSpecimen.addEventListener("click", function() {
         }, 3000);
     }
 });
-
 
 confirmDrying.addEventListener("click", function() {
     if (stage !== "drying") return;
@@ -894,14 +975,20 @@ prepareSolution.addEventListener("click", async function() {
 
 resetBtn.addEventListener("click", function() {
     stopVoice();
-    if (rinseTimer) {
-    clearTimeout(rinseTimer);
-    rinseTimer = null;
-}
 
-rinseRunning = false;
-specimenVisual.classList.remove("rinsing");
-steelSpecimen.style.filter = "";
+    if (emeryDragging) {
+        cancelEmeryDrag();
+    }
+
+    if (rinseTimer) {
+        clearTimeout(rinseTimer);
+        rinseTimer = null;
+    }
+
+    rinseRunning = false;
+    specimenVisual.classList.remove("rinsing");
+    steelSpecimen.style.filter = "";
+
     stage = "polishing";
 
     if (ocpTimer) {
@@ -948,6 +1035,8 @@ steelSpecimen.style.filter = "";
     stopOCP.textContent = "Record Final OCP";
 
     steelSpecimen.classList.remove("polished", "prepared");
+    emeryPaper.style.opacity = "";
+    distilledWater.classList.remove("selected");
 
     showStage("specimen");
 
